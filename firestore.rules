@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 32 && id.matches('^[a-zA-Z0-9._-]+$');
+    }
+
+    function isValidRoleForProfile(profileId, role) {
+      return (profileId == 'minigamepx888' && role == 'admin') ||
+             (profileId != 'minigamepx888' && role == 'member');
+    }
+
+    function isValidPublicProfile(profileId, data) {
+      return isValidId(profileId) &&
+        data.keys().hasAll(['username', 'displayName', 'role', 'credit', 'isOnline', 'lastSeenAt', 'updatedAt']) &&
+        data.keys().hasOnly(['username', 'displayName', 'role', 'credit', 'isOnline', 'lastSeenAt', 'updatedAt']) &&
+        data.username is string &&
+        data.username.size() >= 3 &&
+        data.username.size() <= 32 &&
+        data.username.matches('^[a-zA-Z0-9._-]+$') &&
+        data.username == profileId &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 64 &&
+        data.role is string &&
+        isValidRoleForProfile(profileId, data.role) &&
+        data.credit is int &&
+        data.credit >= 0 &&
+        data.credit <= 1000000000 &&
+        data.isOnline is bool &&
+        data.lastSeenAt is timestamp &&
+        data.lastSeenAt == request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // Non-PII public directory for real-time online presence, display name & credit sync.
+    // No passwords, salts, hashes, or emails are ever stored in this collection.
+    match /publicProfiles/{profileId} {
+      allow get: if isValidId(profileId);
+      allow list: if request.query.limit <= 100;
+
+      allow create: if isValidPublicProfile(profileId, incoming());
+
+      allow update: if isValidPublicProfile(profileId, incoming()) &&
+        incoming().username == existing().username &&
+        incoming().role == existing().role &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'credit', 'isOnline', 'lastSeenAt', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

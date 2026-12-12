@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public user directory entry for real-time online presence, display name, and credit/points sync.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Normalized lowercase account identifier.",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown in the online accounts table.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "role": {
+          "type": "string",
+          "description": "Account role for sorting (only minigamepx888 may be admin).",
+          "enum": ["admin", "member"]
+        },
+        "credit": {
+          "type": "integer",
+          "description": "Current user credit/points balance."
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether the user is currently signed in."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the user's most recent active heartbeat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync."
+        }
+      },
+      "required": ["username", "displayName", "role", "credit", "isOnline", "lastSeenAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "Public directory of currently signed-in accounts, display names, and credit/points balances synced in real time across devices."
+    }
+  }
+}
