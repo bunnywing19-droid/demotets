@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #050608;
+    color: #f4f4f5;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #050608;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-frame-rgb {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#0c0f16, #0c0f16) padding-box,
+    linear-gradient(125deg, #22c55e 0%, #3b82f6 50%, #ef4444 100%) border-box;
+  box-shadow:
+    0 0 28px -8px rgba(59, 130, 246, 0.35),
+    0 0 18px -10px rgba(34, 197, 94, 0.3),
+    0 0 18px -10px rgba(239, 68, 68, 0.3);
+}
+
+.arcade-chamfer {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}

@@ -1,0 +1,6 @@
+{
+  "name": "หน้าต่างลงชื่อเข้าใช้",
+  "description": "ระบบลงชื่อเข้าใช้ สมัครสมาชิก และจัดการบัญชีผู้ใช้ด้วยชื่อผู้ใช้และรหัสผ่าน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
